@@ -187,6 +187,44 @@ def validate_data_directory(
         return False
 
 
+def _run_rte7000_prepare(config_path: str) -> int:
+    """Run ``rte7000 prepare`` for a YAML file; return the exit code (1 if the result is not ready)."""
+    import logging
+
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    try:
+        from gridfm_datakit.rte7000 import PrepareConfig, prepare_snapshot
+        from gridfm_datakit.rte7000.relax import RelaxationError
+    except ImportError as e:
+        print(
+            f"ERROR: {e}\nInstall the extra with: pip install gridfm-datakit[rte7000]",
+        )
+        return 1
+    with open(config_path, "r", encoding="utf-8") as f:
+        raw = (yaml.safe_load(f) or {}).get("rte7000")
+    if raw is None:
+        print(f"ERROR: {config_path} has no rte7000: block")
+        return 1
+    try:
+        result = prepare_snapshot(PrepareConfig.from_dict(raw))
+    except (ValueError, FileNotFoundError, RelaxationError) as e:
+        print(f"ERROR: {e}")
+        return 1
+    except ImportError as e:
+        print(
+            f"ERROR: {e}\nInstall the extra with: pip install gridfm-datakit[rte7000]",
+        )
+        return 1
+    print(f"\nPrepared file: {result.prepared}\nReport: {result.report}")
+    if not result.ready:
+        print("NOT READY for datakit:")
+        for p in result.problems:
+            print(f"  - {p}")
+        return 1
+    print(f"Use it with network.reader: powsybl and network.file: {result.prepared}")
+    return 0
+
+
 def main() -> None:
     """Command-line interface for generating, validating, and visualizing power flow data."""
     parser = argparse.ArgumentParser(
@@ -235,6 +273,9 @@ Examples:
 
   # Set up Julia packages for PowerModels
   gridfm-datakit setup_pm
+
+  # Prepare an OpenSynth RTE7000 snapshot for generation (needs the rte7000 extra)
+  gridfm-datakit rte7000 prepare scripts/rte7000_example/prepare.yaml
         """,
     )
 
@@ -340,7 +381,26 @@ Examples:
         help="Set up Julia packages required for PowerModels.jl (Ipopt, PowerModels, Memento)",
     )
 
+    # RTE7000 command
+    rte7000_parser = subparsers.add_parser(
+        "rte7000",
+        help="Prepare OpenSynth D-GITT-RTE7000 snapshots (only these datasets) for generation",
+    )
+    rte7000_sub = rte7000_parser.add_subparsers(dest="rte7000_command", required=True)
+    prepare_parser = rte7000_sub.add_parser(
+        "prepare",
+        help="Download, connect, give a base case to and make OPF-feasible one RTE7000 snapshot",
+    )
+    prepare_parser.add_argument(
+        "config",
+        type=str,
+        help="YAML file with an rte7000: block (see scripts/rte7000_example/prepare.yaml)",
+    )
+
     args = parser.parse_args()
+
+    if args.command == "rte7000":
+        sys.exit(_run_rte7000_prepare(args.config))
 
     if args.command == "generate":
         # A config with a dynamic: block runs the dynamic pipeline; without one it

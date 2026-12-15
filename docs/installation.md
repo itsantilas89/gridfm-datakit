@@ -36,6 +36,14 @@ To read XIIDM, CGMES, PSS/E or UCTE files, or to solve the power flow with PowSy
 pip install 'gridfm-datakit[powsybl]'
 ```
 
+### Optional: OpenSynth RTE7000
+
+To prepare the OpenSynth D-GITT-RTE7000 snapshots, install the `rte7000` extra. See the [RTE7000](manual/rte7000.md) page.
+
+```bash
+pip install 'gridfm-datakit[rte7000]'
+```
+
 ### Optional: dynamic (time-domain) simulation
 
 Dynamic simulation needs two extra things on top of the base install. See the

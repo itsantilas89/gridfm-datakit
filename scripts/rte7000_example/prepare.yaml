@@ -1,0 +1,31 @@
+# Prepares one OpenSynth D-GITT-RTE7000 snapshot for data generation:
+#   gridfm_datakit rte7000 prepare scripts/rte7000_example/prepare.yaml
+# Then generate with scripts/rte7000_example/generate.yaml. Needs: pip install 'gridfm-datakit[rte7000]'
+# Only for the OpenSynth RTE7000 datasets. The result is a synthetic operating point, not real RTE data.
+rte7000:
+  snapshot:
+    # Either download one snapshot ...
+    date: "2023-12-31" # YYYY-MM-DD; the year selects the dataset (2021, 2022 or 2023)
+    time: "2355" # HHMM; omit for the first snapshot of the day
+    variant: "enrichi" # options: enrichi, brut
+    # ... or use a file that is already on disk (and remove date, time and variant):
+    # file: "scripts/grids/private_data/opensynth_rte7k/raw/2023-12-31-2355.xiidm.bz2"
+  output_dir: "scripts/grids/private_data/opensynth_rte7k" # raw/, connected/, base/ and prepared/ are created here
+  connect: true # Close the switches of every disconnected element first (recommended, see docs/manual/rte7000.md)
+
+  base_case: # Synthetic operating point; the snapshots carry no injections
+    load_fraction: 0.2 # Total load / sum of Pmax of the connected generators. 0.2 works on the whole grid; above 0.3 the OPF needs voltages above 1.1 pu almost everywhere
+    power_factor: 0.98
+    weight_sigma: 0.5 # Lognormal sigma of the per-load weights; 0 = every load the same
+    vm_setpoint: 1.0 # p.u. voltage target of the generators
+    q_limit_ratio: 0.4 # Qmax = -Qmin = ratio * Pmax for generators without reactive limits; 0 = skip
+    vlimits: [0.9, 1.1] # p.u. voltage bounds of every voltage level; [0, 0] keeps the file's own
+    min_kv: 0 # Keep only voltage levels at or above this nominal voltage (kV); 200 keeps the 225/380 kV grid
+    seed: 0
+
+  relax: # Widens only the limits that make the OPF infeasible
+    margin: 1.05 # new limit = OPF value * margin
+    margin_step: 0.05
+    max_attempts: 6
+    max_iter: 200
+    q_tolerance: null # MVAr; null tries 50, 30, 10 and then 0

@@ -24,3 +24,6 @@ site/
 .coverage
 .coverage.*
 integrationtests/calibration_baseline.json
+
+# private grids (downloaded or derived, e.g. opensynth_rte7k)
+scripts/grids/private_data/

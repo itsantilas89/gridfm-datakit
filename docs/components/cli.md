@@ -31,6 +31,27 @@ See [Dynamic Simulation](../manual/dynamic_simulation.md). Note that the
 `validate`, `stats` and `plots` commands below read the static pipeline's
 partitioned layout and do not accept a dynamic run's `raw/dynamic/` directory.
 
+### Prepare an RTE7000 snapshot
+
+Download one OpenSynth D-GITT-RTE7000 snapshot and prepare it for `generate`. This
+command is only for those datasets, see [RTE7000](../manual/rte7000.md), and needs
+`pip install 'gridfm-datakit[rte7000]'`:
+
+```bash
+gridfm-datakit rte7000 prepare path/to/prepare_config.yaml
+```
+
+**Arguments:**
+- `config`: Path to a YAML file with an `rte7000:` block
+
+**Example:**
+```bash
+gridfm-datakit rte7000 prepare scripts/rte7000_example/prepare.yaml
+```
+
+The exit code is 1 if the configuration is invalid, the OPF cannot be made feasible,
+or the prepared file fails the final checks.
+
 ### Validate Data
 
 Validate previously generated power flow data. Runs comprehensive validation checks for data integrity and physical consistency:

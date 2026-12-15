@@ -15,6 +15,7 @@ nav:
       - Shunt Perturbations: manual/shunt_perturbations.md
       - Power Flow Solver: manual/power_flow_solver.md
       - PowSyBl: manual/powsybl.md
+      - RTE7000: manual/rte7000.md
       - Dynamic Simulation: manual/dynamic_simulation.md
       - Outputs: manual/outputs.md
   - Components:
@@ -40,6 +41,7 @@ nav:
     - Checkpoint: components/checkpoint.md
     - Scenario Timeouts: components/scenario_timeout.md
     - Dynamic: components/dynamic.md
+    - RTE7000: components/rte7000.md
     - Validation: components/validation.md
     - CLI: components/cli.md
 

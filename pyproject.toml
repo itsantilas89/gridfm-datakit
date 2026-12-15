@@ -87,6 +87,12 @@ powsybl = [
   "pypowsybl"
 ]
 
+rte7000 = [
+  "pypowsybl",
+  "huggingface_hub",
+  "networkx",
+]
+
 lightsim2grid = [
   "lightsim2grid>=1.3.2"
 ]
