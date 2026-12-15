@@ -119,3 +119,48 @@ def test_branch_row_of_another_branch_raises():
     net.branches[[0, 5]] = net.branches[[5, 0]]
     with pytest.raises(ValueError, match="does not describe pypowsybl branch"):
         powsybl.build_p2g_maps(net, pp_net)
+
+
+
+def _node_breaker_pair_of_lines(open_sides):
+    """Two substations joined by lines LA and LB; LA is opened at ``open_sides`` (1, 2 or both)."""
+    import pandas as pd
+    import pypowsybl as pp
+
+    net = pp.network.create_empty()
+    net.create_substations(id=["S1", "S2"])
+    net.create_voltage_levels(
+        id=["VL1", "VL2"],
+        substation_id=["S1", "S2"],
+        topology_kind=["NODE_BREAKER"] * 2,
+        nominal_v=[225.0, 225.0],
+        low_voltage_limit=[200.0, 200.0],
+        high_voltage_limit=[250.0, 250.0],
+    )
+    net.create_busbar_sections(id=["BB1", "BB2"], voltage_level_id=["VL1", "VL2"], node=[0, 0])
+    switches = []
+    for vl in ("VL1", "VL2"):
+        for k in (1, 2, 3):  # chains to nodes 21 (injection), 22 (LA) and 23 (LB)
+            switches.append(dict(id=f"{vl}-D{k}", voltage_level_id=vl, node1=0, node2=10 + k, kind="DISCONNECTOR", open=False))
+            switches.append(dict(id=f"{vl}-B{k}", voltage_level_id=vl, node1=10 + k, node2=20 + k, kind="BREAKER", open=False))
+    net.create_switches(pd.DataFrame(switches).set_index("id"))
+    net.create_generators(id="G", voltage_level_id="VL1", node=21, max_p=100.0, min_p=0.0, target_p=50.0, voltage_regulator_on=True, target_v=225.0)
+    net.create_loads(id="LD", voltage_level_id="VL2", node=21, p0=40.0, q0=5.0)
+    for line, node in (("LA", 22), ("LB", 23)):
+        net.create_lines(id=line, voltage_level1_id="VL1", node1=node, voltage_level2_id="VL2", node2=node, r=1.0, x=10.0, g1=0.0, b1=0.0, g2=0.0, b2=0.0)
+    for side in open_sides:
+        net.update_switches(id=f"VL{side}-B2", open=True)
+    return net
+
+
+@pytest.mark.parametrize("open_sides", [[], [1], [2], [1, 2]])
+def test_line_open_at_one_or_both_ends_in_node_breaker(open_sides):
+    """The export writes an open line out of service; the next line must not take its row."""
+    pp_net = _node_breaker_pair_of_lines(open_sides)
+    net = powsybl.from_powsybl(pp_net)
+
+    mapping = powsybl.build_p2g_maps(net, pp_net)
+
+    assert mapping.branch == {"LA": 0, "LB": 1}
+    assert net.branches[0, BR_STATUS] == (0 if open_sides else 1)
+    assert net.branches[1, BR_STATUS] == 1

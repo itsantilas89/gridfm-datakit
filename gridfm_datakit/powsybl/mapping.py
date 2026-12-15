@@ -129,19 +129,40 @@ def build_p2g_maps(
     # -------------------------------------------------------------------------
     bb_bus = pp_net.get_bus_breaker_view_buses(attributes=["bus_id"])["bus_id"]
     ends = ["bus1_id", "bus2_id", "bus_breaker_bus1_id", "bus_breaker_bus2_id"]
+    levels = ["voltage_level1_id", "voltage_level2_id"]
+    level_of_bus = pp_net.get_buses(attributes=["voltage_level_id"])["voltage_level_id"]
+    level_of_row = {
+        int(r): level_of_bus[pp_bus_id] for pp_bus_id, r in map_bus_p2g.items()
+    }
     in_service = set(network.idx_branches_in_service.tolist())
     row = 0
     map_branch_p2g: Dict[str, int] = {}
     for df in (
-        pp_net.get_lines(attributes=ends),
-        pp_net.get_2_windings_transformers(attributes=ends),
+        pp_net.get_lines(attributes=ends + levels),
+        pp_net.get_2_windings_transformers(attributes=ends + levels),
     ):
-        for pp_branch_id, bus1, bus2, bb1, bb2 in df.itertuples():
+        for pp_branch_id, bus1, bus2, bb1, bb2, vl1, vl2 in df.itertuples():
             buses = [
                 map_bus_p2g.get(bus or bb_bus.get(bb, ""))
                 for bus, bb in ((bus1, bb1), (bus2, bb2))
             ]
             if None in buses:
+                # A branch with a disconnected end may still have a row, out
+                # of service, on the first bus of each of its voltage levels
+                # (not on the buses of its own terminals, which are unnamed).
+                # It is the next row if that row is out of service and joins
+                # the voltage levels of this branch; otherwise it has none.
+                if (
+                    row < network.branches.shape[0]
+                    and row not in in_service
+                    and sorted(
+                        level_of_row.get(int(b)) or ""
+                        for b in network.branches[row, [F_BUS, T_BUS]]
+                    )
+                    == sorted([vl1, vl2])
+                ):
+                    map_branch_p2g[pp_branch_id] = row
+                    row += 1
                 continue
             same_ends = row < network.branches.shape[0] and sorted(
                 network.branches[row, [F_BUS, T_BUS]],
