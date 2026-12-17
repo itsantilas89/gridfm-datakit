@@ -1,0 +1,52 @@
+Loaded: scripts/grids/data_rte/base/2023-12-31-2355-225kv-base-opf.xiidm.bz2
+  buses: 1666
+  generators: 602
+  loads: 968
+  lines: 2073
+  2_windings_transformers: 361
+  shunt_compensators: 158
+  dangling_lines: 35
+  hvdc_lines: 0
+
+baseMVA=100.0  buses=1696 gens=595 branches=2469
+
+[NaN per column] bus (1696 rows)
+
+[NaN per column] gen (595 rows)
+
+[NaN per column] branch (2469 rows)
+
+[Generators after zero-fill]
+  in service: 595/595
+  PMAX==0 (in service): 7   PMAX<=PMIN: 7
+  QMAX==QMIN (in service): 0   QMAX==0&QMIN==0: 0
+  PG outside [PMIN,PMAX]: 0
+  Sum PMAX=95035 MW  Sum PG=48457 MW  Sum PMIN=9087 MW
+  Sum load PD=47436 MW  (headroom PMAX/PD = 2.00)
+  VG outside [0.9,1.1]: 471
+
+[Buses]
+  types: 1:1601, 2:94, 3:1
+  VMAX<=0: 35  VMIN<=0: 35  VMIN>=VMAX: 35  BASEKV<=0: 0
+  VM outside [0.8,1.2]: 0
+
+[Branches after zero-fill]
+  in service: 2469/2469
+  X==0: 0   R==0&X==0: 0   |X|<1e-5: 2
+  RATE_A==0 (unlimited): 35
+  TAP==0 (means 1): 2108   TAP>1.5 or <0.5: 0
+
+[Connectivity] 1 connected components; sizes (largest 10): [np.int64(1696)]
+  REF buses: 1 in components [np.int32(0)]
+  main island: load=47436 MW  PMAX=95035 MW  PG=48457 MW
+
+[Datakit readiness]
+  NOT READY:
+   - the REF bus has no in-service generator (PF has nothing to balance on: make_base_case.py moves the slack terminal)
+   - 471 in-service generators on PQ buses (PF asserts: make_base_case.py switches regulation on)
+
+[AC load flow and limit violations]
+  AC load flow: CONVERGED, iterations=16
+  buses: 1666  V outside own/default limits: low=0 high=108  (below 0.9: 3, above 1.1: 109; min=0.900 max=1.198 p.u.)
+  overloaded lines: 0  transformers: 0  (>100% of permanent current limit)
+  generators outside min/max Q: 0

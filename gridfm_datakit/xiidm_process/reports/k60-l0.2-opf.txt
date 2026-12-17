@@ -1,0 +1,51 @@
+Loaded: /tmp/claude-1004/-mnt-datadisk-workspace-itsantilas-gridfm-forked-gridfm-datakit/6346aef8-0582-499d-af50-73fa800aa428/scratchpad/exp/k60-l0.2-opf.xiidm.bz2
+  buses: 6118
+  generators: 5602
+  loads: 6856
+  lines: 7691
+  2_windings_transformers: 1379
+  shunt_compensators: 353
+  dangling_lines: 45
+  hvdc_lines: 0
+
+baseMVA=100.0  buses=6158 gens=5602 branches=9115
+
+[NaN per column] bus (6158 rows)
+
+[NaN per column] gen (5602 rows)
+
+[NaN per column] branch (9115 rows)
+
+[Generators after zero-fill]
+  in service: 5602/5602
+  PMAX==0 (in service): 12   PMAX<=PMIN: 7
+  QMAX==QMIN (in service): 1   QMAX==0&QMIN==0: 1
+  PG outside [PMIN,PMAX]: 0
+  Sum PMAX=134708 MW  Sum PG=27481 MW  Sum PMIN=9428 MW
+  Sum load PD=26938 MW  (headroom PMAX/PD = 5.00)
+  VG outside [0.9,1.1]: 3
+
+[Buses]
+  types: 1:3628, 2:2529, 3:1
+  VMAX<=0: 45  VMIN<=0: 45  VMIN>=VMAX: 45  BASEKV<=0: 0
+  VM outside [0.8,1.2]: 0
+
+[Branches after zero-fill]
+  in service: 9115/9115
+  X==0: 0   R==0&X==0: 0   |X|<1e-5: 2
+  RATE_A==0 (unlimited): 45
+  TAP==0 (means 1): 7736   TAP>1.5 or <0.5: 0
+
+[Connectivity] 1 connected components; sizes (largest 10): [np.int64(6158)]
+  REF buses: 1 in components [np.int32(0)]
+  main island: load=26938 MW  PMAX=134708 MW  PG=27481 MW
+
+[Datakit readiness]
+  NOT READY:
+   - 3 in-service generators on PQ buses (PF asserts: make_base_case.py switches regulation on)
+
+[AC load flow and limit violations]
+  AC load flow: CONVERGED, iterations=17
+  buses: 6118  V outside own/default limits: low=4 high=0  (below 0.9: 4, above 1.1: 0; min=0.731 max=1.062 p.u.)
+  overloaded lines: 0  transformers: 0  (>100% of permanent current limit)
+  generators outside min/max Q: 6

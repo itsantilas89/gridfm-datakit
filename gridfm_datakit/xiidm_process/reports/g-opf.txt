@@ -1,0 +1,53 @@
+Loaded: /tmp/claude-1004/-mnt-datadisk-workspace-itsantilas-gridfm-forked-gridfm-datakit/6346aef8-0582-499d-af50-73fa800aa428/scratchpad/verify/r/g-opf.xiidm.bz2
+  buses: 1624
+  generators: 592
+  loads: 957
+  lines: 2041
+  2_windings_transformers: 348
+  shunt_compensators: 157
+  dangling_lines: 32
+  hvdc_lines: 0
+
+baseMVA=100.0  buses=1638 gens=245 branches=2391
+
+[NaN per column] bus (1638 rows)
+
+[NaN per column] gen (245 rows)
+
+[NaN per column] branch (2391 rows)
+
+[Generators after zero-fill]
+  in service: 244/245
+  PMAX==0 (in service): 6   PMAX<=PMIN: 6
+  QMAX==QMIN (in service): 0   QMAX==0&QMIN==0: 0
+  PG outside [PMIN,PMAX]: 0
+  Sum PMAX=61469 MW  Sum PG=31349 MW  Sum PMIN=2655 MW
+  Sum load PD=30509 MW  (headroom PMAX/PD = 2.01)
+  VG outside [0.9,1.1]: 0
+
+[Buses]
+  types: 1:1463, 2:174, 3:1
+  VMAX<=0: 30  VMIN<=0: 30  VMIN>=VMAX: 30  BASEKV<=0: 0
+  VM outside [0.8,1.2]: 0
+
+[Branches after zero-fill]
+  in service: 2266/2391
+  X==0: 0   R==0&X==0: 0   |X|<1e-5: 2
+  RATE_A==0 (unlimited): 30
+  TAP==0 (means 1): 1944   TAP>1.5 or <0.5: 0
+
+[Connectivity] 1 connected components; sizes (largest 10): [np.int64(1638)]
+  REF buses: 1 in components [np.int32(0)]
+  main island: load=30509 MW  PMAX=61469 MW  PG=31349 MW
+
+[Datakit readiness]
+  READY (OPF feasibility not checked)
+
+[AC load flow and limit violations]
+  AC load flow: CONVERGED, iterations=16
+  buses: 1624  V outside own/default limits: low=0 high=5  (below 0.9: 0, above 1.1: 5; min=0.919 max=1.109 p.u.)
+  overloaded lines: 3  transformers: 0  (>100% of permanent current limit)
+     CORMEL62NANTE: 133%
+     C.JANL61SAUM6: 105%
+     PALENL61QUATR: 102%
+  generators outside min/max Q: 0

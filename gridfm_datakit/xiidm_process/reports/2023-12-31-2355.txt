@@ -1,0 +1,52 @@
+Loaded: scripts/grids/data_rte/connected/2023-12-31-2355.xiidm.bz2
+  buses: 6588
+  generators: 6185
+  loads: 7017
+  lines: 7791
+  2_windings_transformers: 1826
+  shunt_compensators: 462
+  dangling_lines: 45
+  hvdc_lines: 0
+
+baseMVA=100.0  buses=6626 gens=6011 branches=9661
+
+[NaN per column] bus (6626 rows)
+  PD       3984
+  QD       3984
+
+[NaN per column] gen (6011 rows)
+  PG       6004
+
+[NaN per column] branch (9661 rows)
+
+[Generators after zero-fill]
+  in service: 6011/6011
+  PMAX==0 (in service): 18   PMAX<=PMIN: 12
+  QMAX==QMIN (in service): 4937   QMAX==0&QMIN==0: 4935
+  PG outside [PMIN,PMAX]: 227
+  Sum PMAX=143342 MW  Sum PG=0 MW  Sum PMIN=7880 MW
+  Sum load PD=0 MW  (headroom PMAX/PD = 143341792970001.69)
+  VG outside [0.9,1.1]: 5260
+
+[Buses]
+  types: 1:6146, 2:479, 3:1
+  VMAX<=0: 45  VMIN<=0: 84  VMIN>=VMAX: 45  BASEKV<=0: 0
+  VM outside [0.8,1.2]: 0
+
+[Branches after zero-fill]
+  in service: 9661/9661
+  X==0: 0   R==0&X==0: 0   |X|<1e-5: 2
+  RATE_A==0 (unlimited): 164
+  TAP==0 (means 1): 7835   TAP>1.5 or <0.5: 1
+
+[Connectivity] 1 connected components; sizes (largest 10): [np.int64(6626)]
+  REF buses: 1 in components [np.int32(0)]
+  main island: load=0 MW  PMAX=143342 MW  PG=0 MW
+
+[Datakit readiness]
+  NOT READY:
+   - 5260 in-service generators on PQ buses (PF asserts: make_base_case.py switches regulation on)
+   - total load is 0 MW (datakit scales existing loads: run make_base_case.py)
+
+[AC load flow and limit violations]
+  loadflow raised: com.powsybl.commons.PowsyblException: Only STEADY STATE HYPOTHESIS validation level of the network is supported
